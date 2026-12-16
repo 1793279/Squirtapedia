@@ -386,6 +386,10 @@ function getBaseSpeciesName(name) {
     }
   }
 
+  if (name.startsWith("zygarde-")) {
+    return "zygarde";
+  }
+
   return name;
 }
 
@@ -398,6 +402,15 @@ function getAlternateSection(name) {
 
   if (megaSection) {
     return megaSection;
+  }
+
+  if (
+    name === "zygarde-10" ||
+    name === "zygarde-10-power-construct" ||
+    name === "zygarde-complete" ||
+    name === "zygarde-complete-power-construct"
+  ) {
+    return "Alola";
   }
 
   if (name.includes("-gmax")) {
@@ -425,6 +438,27 @@ function getAlternateSection(name) {
   }
 
   return null;
+}
+
+function getDisplayName(name) {
+  if (
+    name === "zygarde-10" ||
+    name === "zygarde-10-power-construct"
+  ) {
+    return "Zygarde 10% Forme";
+  }
+
+  if (
+    name === "zygarde-complete" ||
+    name === "zygarde-complete-power-construct"
+  ) {
+    return "Zygarde Complete Forme";
+  }
+
+  return name
+    .split("-")
+    .map(part => capitalize(part))
+    .join(" ");
 }
 
 function filterPokemon() {
@@ -629,7 +663,11 @@ async function loadDex() {
           name.includes("-paldea") ||
           name.includes("-gmax") ||
           name.includes("-mega") ||
-          name.includes("-primal");
+          name.includes("-primal") ||
+          name === "zygarde-10" ||
+          name === "zygarde-10-power-construct" ||
+          name === "zygarde-complete" ||
+          name === "zygarde-complete-power-construct";
 
         return isAlternate && !name.includes("-alola-cap");
       })
@@ -644,10 +682,7 @@ async function loadDex() {
           apiName: name,
           id: id,
           dexNumber: dexNumber || id,
-          displayName: name
-            .split("-")
-            .map(part => capitalize(part))
-            .join(" "),
+          displayName: getDisplayName(name),
           section: getAlternateSection(name),
           imageUrl:
             "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
