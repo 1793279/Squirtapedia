@@ -404,9 +404,9 @@ function getAlternateSection(name) {
     return "GMAX";
   }
 
-  if (name.includes("-hisui")) {
-    return "Hisuian Forms";
-  }
+if (name.includes("-hisui")) {
+  return "Galar";
+}
 
   if (name.includes("-alola")) {
     return "Alola";
@@ -449,7 +449,7 @@ function filterPokemon() {
       (selectedDex === "kalos" && pokemon.section.startsWith("Kalos")) ||
       (selectedDex === "alola" && pokemon.section === "Alola") ||
       (selectedDex === "galar" && pokemon.section === "Galar") ||
-      (selectedDex === "hisui" && pokemon.section === "Hisuian Forms") ||
+      (selectedDex === "hisui" && pokemon.apiName.includes("-hisui")) ||
       (selectedDex === "paldea" &&
         ["Paldea", "Mega Hyperspace", "Mega Lumiose"].includes(pokemon.section));
 
