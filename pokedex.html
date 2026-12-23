@@ -28,7 +28,7 @@ header a {
   text-decoration: none;
 }
 
-h1 { color: #70d5f6; }
+h1, h2 { color: #70d5f6; }
 
 main {
   max-width: 1150px;
@@ -41,17 +41,6 @@ main {
   padding: 22px;
   border-radius: 14px;
   margin-bottom: 22px;
-}
-
-h2 { color: #70d5f6; }
-
-.dex-section-heading {
-  grid-column: 1 / -1;
-  margin-top: 30px;
-  padding: 12px;
-  background: #0b2342;
-  border-bottom: 2px solid #318ac0;
-  border-radius: 8px;
 }
 
 input, select {
@@ -74,6 +63,15 @@ input, select {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 18px;
+}
+
+.dex-section-heading {
+  grid-column: 1 / -1;
+  margin-top: 30px;
+  padding: 12px;
+  background: #0b2342;
+  border-bottom: 2px solid #318ac0;
+  border-radius: 8px;
 }
 
 .pokemon-card {
@@ -103,7 +101,7 @@ input, select {
 
 .pokemon-name {
   text-transform: capitalize;
-  color: #ffffff;
+  color: white;
   margin: 8px 0;
 }
 
@@ -116,7 +114,7 @@ input, select {
 }
 
 .type {
-  color: #ffffff;
+  color: white;
   padding: 5px 10px;
   border-radius: 15px;
   font-size: 12px;
@@ -124,7 +122,7 @@ input, select {
   font-weight: bold;
 }
 
-.type-normal { background: #ddddcc; color: #222222; }
+.type-normal { background: #ddddcc; color: #222; }
 .type-fire { background: #ff6611; }
 .type-water { background: #3377ff; }
 .type-grass { background: #11cc33; color: #163016; }
@@ -187,6 +185,15 @@ footer {
 
 @media (max-width: 600px) {
   main { padding: 12px; }
+  .dex-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .pokemon-card { padding: 10px; }
+  .pokemon-card img {
+    width: 120px;
+    height: 120px;
+  }
 }
 </style>
 </head>
@@ -201,42 +208,44 @@ footer {
 
 <main>
 
-  <section class="intro">
-    <h2>📖 The National Pokédex</h2>
-    <p>Discover Pokémon from every generation!</p>
-    <p>Search Pokémon by name or National Pokédex number.</p>
-  </section>
+<section class="intro">
+  <h2>📖 The National Pokédex</h2>
+  <p>Discover Pokémon from every generation!</p>
+  <p>Search Pokémon by name or National Pokédex number.</p>
+</section>
 
-  <section class="controls">
-    <label for="search">🔎 Search Pokémon</label>
-    <input
-      id="search"
-      type="search"
-      placeholder="Try Pikachu, Squirtle, or 25..."
-    >
+<section class="controls">
+  <label for="search">🔎 Search Pokémon</label>
+  <input
+    id="search"
+    type="search"
+    placeholder="Try Pikachu, Squirtle, or 25..."
+  >
 
-    <label for="generation">📖 Choose a Pokédex</label>
-    <select id="generation">
-      <option value="choose">Choose a Pokédex</option>
-      <option value="national">National Pokédex</option>
-      <option value="kanto">Kanto Pokédex</option>
-      <option value="johto">Johto Pokédex</option>
-      <option value="hoenn">Hoenn Pokédex</option>
-      <option value="sinnoh">Sinnoh Pokédex</option>
-      <option value="unova">Unova Pokédex</option>
-      <option value="kalos">Kalos Pokédex</option>
-      <option value="alola">Alola Pokédex</option>
-      <option value="galar">Galar Pokédex</option>
-      <option value="hisui">Hisui Pokédex</option>
-      <option value="paldea">Paldea Pokédex</option>
-    </select>
-  </section>
+  <label for="generation">📖 Choose a Pokédex</label>
+  <select id="generation">
+    <option value="choose">Choose a Pokédex</option>
+    <option value="national">National Pokédex</option>
+    <option value="kanto">Kanto Pokédex</option>
+    <option value="johto">Johto Pokédex</option>
+    <option value="hoenn">Hoenn Pokédex</option>
+    <option value="sinnoh">Sinnoh Pokédex</option>
+    <option value="unova">Unova Pokédex</option>
+    <option value="kalos">Kalos Pokédex</option>
+    <option value="alola">Alola Pokédex</option>
+    <option value="galar">Galar Pokédex</option>
+    <option value="hisui">Hisui Pokédex</option>
+    <option value="paldea">Paldea Pokédex</option>
+  </select>
+</section>
 
-  <p class="results-info" id="resultsInfo">
-    Loading the Pokédex...
-  </p>
+<p class="results-info" id="resultsInfo">
+  Loading the Pokédex...
+</p>
 
-  <section class="dex-grid" id="pokemonGrid"></section>
+<section class="dex-grid" id="pokemonGrid"></section>
+
+<div class="pagination" id="pagination"></div>
 
 </main>
 
@@ -246,18 +255,17 @@ footer {
 
 <script>
 const API = "https://pokeapi.co/api/v2";
+const PAGE_SIZE = 60;
 
 const grid = document.getElementById("pokemonGrid");
 const search = document.getElementById("search");
 const generation = document.getElementById("generation");
 const resultsInfo = document.getElementById("resultsInfo");
-
-search.addEventListener("input", filterPokemon);
-generation.addEventListener("change", filterPokemon);
+const pagination = document.getElementById("pagination");
 
 let allPokemon = [];
 let filteredPokemon = [];
-let alternateForms = [];
+let currentPage = 1;
 
 const dexSections = [
   "Kanto",
@@ -270,8 +278,6 @@ const dexSections = [
   "Kalos - Mega Evolution Part 2",
   "Alola",
   "Galar",
-  "GMAX",
-  "Hisuian Forms",
   "Paldea",
   "Mega Hyperspace",
   "Mega Lumiose"
@@ -375,7 +381,9 @@ function getBaseSpeciesName(name) {
     "-paldea",
     "-gmax",
     "-mega",
-    "-primal"
+    "-primal",
+    "-10",
+    "-complete"
   ];
 
   for (const marker of markers) {
@@ -390,22 +398,34 @@ function getBaseSpeciesName(name) {
 }
 
 function getAlternateSection(name) {
+  // Special Lumiose Raichu
   if (name.includes("raichu") && name.includes("mega")) {
     return "Mega Lumiose";
   }
 
+  // Kalos Mega Evolution lists
   const megaSection = getMegaSection(name);
 
   if (megaSection) {
     return megaSection;
   }
 
-if (name.includes("-gmax")) {
-  return "Galar";
-}
+  // Zygarde 10% and Complete belong to Alola
+  if (
+    name === "zygarde-10" ||
+    name === "zygarde-complete"
+  ) {
+    return "Alola";
+  }
 
+  // Gigantamax belongs to Galar
+  if (name.includes("-gmax")) {
+    return "Galar";
+  }
+
+  // Hisuian forms are grouped with Generation 8 / Galar
   if (name.includes("-hisui")) {
-    return "Hisuian Forms";
+    return "Galar";
   }
 
   if (name.includes("-alola")) {
@@ -420,6 +440,7 @@ if (name.includes("-gmax")) {
     return "Paldea";
   }
 
+  // Other Mega and Primal forms
   if (name.includes("-mega") || name.includes("-primal")) {
     return "Mega Hyperspace";
   }
@@ -427,9 +448,15 @@ if (name.includes("-gmax")) {
   return null;
 }
 
+function isHisuian(pokemon) {
+  return pokemon.name.includes("-hisui");
+}
+
 function filterPokemon() {
   const term = search.value.trim().toLowerCase();
   const selectedDex = generation.value;
+
+  currentPage = 1;
 
   if (selectedDex === "choose") {
     filteredPokemon = [];
@@ -449,7 +476,7 @@ function filterPokemon() {
       (selectedDex === "kalos" && pokemon.section.startsWith("Kalos")) ||
       (selectedDex === "alola" && pokemon.section === "Alola") ||
       (selectedDex === "galar" && pokemon.section === "Galar") ||
-      (selectedDex === "hisui" && pokemon.section === "Hisuian Forms") ||
+      (selectedDex === "hisui" && isHisuian(pokemon)) ||
       (selectedDex === "paldea" &&
         ["Paldea", "Mega Hyperspace", "Mega Lumiose"].includes(pokemon.section));
 
@@ -520,10 +547,7 @@ async function loadPokemonDetails(
   try {
     const pokemon = await getCached(API + "/pokemon/" + apiName);
 
-    const baseSpeciesId = pokemon.species.url
-      .split("/")
-      .filter(Boolean)
-      .pop();
+    const baseSpeciesId = getId(pokemon.species.url);
 
     const species = await getCached(
       API + "/pokemon-species/" + baseSpeciesId
@@ -549,7 +573,7 @@ async function loadPokemonDetails(
   } catch (error) {
     console.error("Pokémon loading error:", error);
 
-    typesElement.textContent = error.message;
+    typesElement.textContent = "Information unavailable";
 
     descriptionElement.textContent =
       "Try refreshing to load this Pokémon's details.";
@@ -558,11 +582,13 @@ async function loadPokemonDetails(
 
 function renderPage() {
   grid.replaceChildren();
+  pagination.replaceChildren();
 
-  resultsInfo.textContent =
-    filteredPokemon.length + " Pokémon found.";
+  const totalPages = Math.ceil(filteredPokemon.length / PAGE_SIZE);
 
   if (filteredPokemon.length === 0) {
+    resultsInfo.textContent = "0 Pokémon found.";
+
     const message = document.createElement("p");
     message.className = "message";
     message.textContent =
@@ -572,8 +598,15 @@ function renderPage() {
     return;
   }
 
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pagePokemon = filteredPokemon.slice(start, start + PAGE_SIZE);
+
+  resultsInfo.textContent =
+    filteredPokemon.length + " Pokémon found. Page " +
+    currentPage + " of " + totalPages + ".";
+
   dexSections.forEach(section => {
-    const sectionPokemon = filteredPokemon.filter(
+    const sectionPokemon = pagePokemon.filter(
       pokemon => pokemon.section === section
     );
 
@@ -589,6 +622,28 @@ function renderPage() {
       grid.appendChild(createCard(pokemon));
     });
   });
+
+  const previous = document.createElement("button");
+  previous.textContent = "← Previous";
+  previous.disabled = currentPage === 1;
+
+  previous.onclick = () => {
+    currentPage--;
+    renderPage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const next = document.createElement("button");
+  next.textContent = "Next →";
+  next.disabled = currentPage >= totalPages;
+
+  next.onclick = () => {
+    currentPage++;
+    renderPage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  pagination.append(previous, next);
 }
 
 async function loadDex() {
@@ -614,11 +669,12 @@ async function loadDex() {
         apiName: species.name,
         id: id,
         dexNumber: id,
-        section: getGenerationSection(id)
+        section: getGenerationSection(id),
+        hideNumber: false
       };
     });
 
-    alternateForms = pokemonData.results
+    const alternateNames = pokemonData.results
       .filter(pokemon => {
         const name = pokemon.name;
 
@@ -629,30 +685,45 @@ async function loadDex() {
           name.includes("-paldea") ||
           name.includes("-gmax") ||
           name.includes("-mega") ||
-          name.includes("-primal");
+          name.includes("-primal") ||
+          name === "zygarde-10" ||
+          name === "zygarde-complete";
 
         return isAlternate && !name.includes("-alola-cap");
-      })
+      });
+
+    const alternateForms = alternateNames
       .map(form => {
         const name = form.name;
         const id = getId(form.url);
         const baseName = getBaseSpeciesName(name);
-        const dexNumber = speciesNumbers.get(baseName);
+
+        const dexNumber =
+          speciesNumbers.get(baseName) ||
+          speciesNumbers.get(name.split("-")[0]) ||
+          id;
+
+        const isMegaOrPrimal =
+          name.includes("-mega") || name.includes("-primal");
 
         return {
           name: name,
           apiName: name,
           id: id,
-          dexNumber: dexNumber || id,
+          dexNumber: dexNumber,
+
           displayName: name
             .split("-")
             .map(part => capitalize(part))
             .join(" "),
+
           section: getAlternateSection(name),
+
           imageUrl:
             "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
             id + ".png",
-          hideNumber: false
+
+          hideNumber: isMegaOrPrimal
         };
       })
       .filter(pokemon => pokemon.section !== null);
@@ -671,6 +742,9 @@ async function loadDex() {
       "The Pokédex could not load. Please refresh the page and try again.";
   }
 }
+
+search.addEventListener("input", filterPokemon);
+generation.addEventListener("change", filterPokemon);
 
 loadDex();
 </script>
