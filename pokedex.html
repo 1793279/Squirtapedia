@@ -61,10 +61,21 @@ input, select {
   text-align: center;
   transition: transform 0.2s;
 }
-.pokemon-card:hover { transform: translateY(-4px); border-color: #70d5f6; }
-.pokemon-card img { width: 150px; height: 150px; object-fit: contain; }
+.pokemon-card:hover {
+  transform: translateY(-4px);
+  border-color: #70d5f6;
+}
+.pokemon-card img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+}
 .pokemon-number { color: #8cdefa; font-weight: bold; }
-.pokemon-name { text-transform: capitalize; color: #ffffff; margin: 8px 0; }
+.pokemon-name {
+  text-transform: capitalize;
+  color: #ffffff;
+  margin: 8px 0;
+}
 .types {
   display: flex;
   flex-wrap: wrap;
@@ -98,18 +109,29 @@ input, select {
 .type-fairy { background: #ff88bb; color: #442233; }
 .type-ice { background: #33ddff; color: #113344; }
 .type-electric { background: #ffdd11; color: #332900; }
-.description { color: #c6e1f5; font-size: 13px; line-height: 1.5; }
-.message { text-align: center; padding: 30px; color: #a9dafa; }
+.description {
+  color: #c6e1f5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.message {
+  text-align: center;
+  padding: 30px;
+  color: #a9dafa;
+}
 footer {
   background: #0b2342;
   text-align: center;
   padding: 22px;
   color: #b8d9ef;
 }
-@media (max-width: 600px) { main { padding: 12px; } }
+@media (max-width: 600px) {
+  main { padding: 12px; }
+}
 </style>
 </head>
 <body>
+
 <header>
   <a href="index.html">← Back to Squirtapedia Home</a>
   <h1>SQUIRTAPEDIA — Pokédex</h1>
@@ -125,7 +147,8 @@ footer {
 
   <section class="controls">
     <label for="search">🔎 Search Pokémon</label>
-    <input id="search" type="search" placeholder="Try Pikachu, Squirtle, or 25...">
+    <input id="search" type="search"
+      placeholder="Try Pikachu, Squirtle, or 25...">
 
     <label for="generation">📖 Choose a Pokédex</label>
     <select id="generation">
@@ -144,27 +167,32 @@ footer {
     </select>
   </section>
 
-  <p class="results-info" id="resultsInfo">Loading the Pokédex...</p>
+  <p class="results-info" id="resultsInfo">
+    Loading the Pokédex...
+  </p>
   <section class="dex-grid" id="pokemonGrid"></section>
 </main>
 
-<footer>SQUIRTAPEDIA! • A fan-made Pokémon encyclopedia project</footer>
+<footer>
+  SQUIRTAPEDIA! • A fan-made Pokémon encyclopedia project
+</footer>
 
 <script>
 const API = "https://pokeapi.co/api/v2";
-const ARTWORK = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
+const ARTWORK =
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
 
 const grid = document.getElementById("pokemonGrid");
 const search = document.getElementById("search");
 const generation = document.getElementById("generation");
 const resultsInfo = document.getElementById("resultsInfo");
 
-search.addEventListener("input", filterPokemon);
-generation.addEventListener("change", filterPokemon);
-
 let allPokemon = [];
 let filteredPokemon = [];
 let regionalOrder = {};
+
+search.addEventListener("input", filterPokemon);
+generation.addEventListener("change", filterPokemon);
 
 const dexSections = [
   "Kanto",
@@ -197,6 +225,47 @@ const regionalDexIds = {
   Hisui: 30,
   Paldea: 31
 };
+
+// Alola order follows the Pokémon list on PKMNQuiz.
+const alolaOrder = [
+  "rowlet", "dartrix", "decidueye",
+  "litten", "torracat", "incineroar",
+  "popplio", "brionne", "primarina",
+  "pikipek", "trumbeak", "toucannon",
+  "yungoos", "gumshoos",
+  "rattata", "raticate", "raichu",
+  "grubbin", "charjabug", "vikavolt",
+  "meowth", "persian", "grimer", "muk",
+  "crabrawler", "crabominable",
+  "diglett", "dugtrio",
+  "oricorio", "cutiefly", "ribombee",
+  "rockruff", "lycanroc", "wishiwashi",
+  "mareanie", "toxapex", "mudbray", "mudsdale",
+  "dewpider", "araquanid", "fomantis", "lurantis",
+  "morelull", "shiinotic", "salandit", "salazzle",
+  "marowak", "stufful", "bewear",
+  "bounsweet", "steenee", "tsareena",
+  "comfey", "oranguru", "passimian",
+  "wimpod", "golisopod", "sandygast", "palossand",
+  "pyukumuku", "typenull", "silvally",
+  "zygarde", "minior", "komala", "turtonator",
+  "togedemaru", "mimikyu", "bruxish", "drampa",
+  "dhelmise", "exeggutor",
+  "jangmoo", "hakamoo", "kommoo",
+  "tapu-koko", "tapu-lele", "tapu-bulu", "tapu-fini",
+  "cosmog", "cosmoem", "solgaleo", "lunala",
+  "nihilego", "buzzwole", "pheromosa", "xurkitree",
+  "celesteela", "kartana", "guzzlord", "necrozma",
+  "magearna", "marshadow", "poipole", "naganadel",
+  "stakataka", "blacephalon", "zeraora",
+  "meltan", "melmetal",
+  "sandshrew", "sandslash", "vulpix", "ninetales",
+  "geodude", "graveler", "golem"
+];
+
+const alolaOrderMap = new Map(
+  alolaOrder.map((name, index) => [name, index + 1])
+);
 
 const generationRanges = [
   { min: 1, max: 151, section: "Kanto" },
@@ -255,6 +324,7 @@ function getGenerationSection(id) {
   const generation = generationRanges.find(
     item => id >= item.min && id <= item.max
   );
+
   return generation ? generation.section : null;
 }
 
@@ -263,8 +333,10 @@ async function getCached(url) {
 
   try {
     const saved = localStorage.getItem(cacheKey);
+
     if (saved) {
       const item = JSON.parse(saved);
+
       if (Date.now() - item.time < 7 * 24 * 60 * 60 * 1000) {
         return item.data;
       }
@@ -272,7 +344,10 @@ async function getCached(url) {
   } catch (error) {}
 
   const response = await fetch(url);
-  if (!response.ok) throw new Error("Pokémon data could not be loaded.");
+
+  if (!response.ok) {
+    throw new Error("Pokémon data could not be loaded.");
+  }
 
   const data = await response.json();
 
@@ -287,21 +362,26 @@ async function getCached(url) {
 }
 
 async function loadRegionalOrders() {
-  const requests = Object.entries(regionalDexIds).map(async ([section, id]) => {
-    try {
-      const dex = await getCached(API + "/pokedex/" + id);
-      const order = new Map();
+  const requests = Object.entries(regionalDexIds).map(
+    async ([section, id]) => {
+      try {
+        const dex = await getCached(API + "/pokedex/" + id);
+        const order = new Map();
 
-      dex.pokemon_entries.forEach(entry => {
-        order.set(entry.pokemon_species.name, entry.entry_number);
-      });
+        dex.pokemon_entries.forEach(entry => {
+          order.set(
+            entry.pokemon_species.name,
+            entry.entry_number
+          );
+        });
 
-      regionalOrder[section] = order;
-    } catch (error) {
-      console.warn("Could not load regional order for " + section, error);
-      regionalOrder[section] = new Map();
+        regionalOrder[section] = order;
+      } catch (error) {
+        console.warn("Could not load regional order:", section, error);
+        regionalOrder[section] = new Map();
+      }
     }
-  });
+  );
 
   await Promise.all(requests);
 }
@@ -324,11 +404,19 @@ function getMegaSection(name) {
   if (name === "raichu-mega-x" || name === "raichu-mega-y") {
     return "Mega Evolution - Lumiose";
   }
-  if (kalosMegas.includes(name)) return "Mega Evolution - Kalos";
-  if (hoennMegas.includes(name)) return "Mega Evolution - Hoenn";
+
+  if (kalosMegas.includes(name)) {
+    return "Mega Evolution - Kalos";
+  }
+
+  if (hoennMegas.includes(name)) {
+    return "Mega Evolution - Hoenn";
+  }
+
   if (name.includes("-mega") || name.includes("-primal")) {
     return "Mega Evolution - Hyperspace";
   }
+
   return null;
 }
 
@@ -346,12 +434,26 @@ function getAlternateSection(name) {
 }
 
 function getSectionOrder(pokemon) {
-  if (pokemon.sortOrder !== undefined) return pokemon.sortOrder;
+  if (pokemon.sortOrder !== undefined) {
+    return pokemon.sortOrder;
+  }
 
-  const baseName = getBaseSpeciesName(pokemon.apiName || pokemon.name);
+  const exactName = pokemon.apiName || pokemon.name;
+  const baseName = getBaseSpeciesName(exactName);
+
+  // Use the PKMNQuiz order for Alola, including regional forms.
+  if (pokemon.section === "Alola") {
+    if (alolaOrderMap.has(baseName)) {
+      return alolaOrderMap.get(baseName);
+    }
+  }
+
   const order = regionalOrder[pokemon.section];
 
-  if (order && order.has(baseName)) return order.get(baseName);
+  if (order) {
+    if (order.has(exactName)) return order.get(exactName);
+    if (order.has(baseName)) return order.get(baseName);
+  }
 
   return pokemon.dexNumber || pokemon.id;
 }
@@ -362,21 +464,28 @@ function sortPokemon(list) {
     const bOrder = getSectionOrder(b);
 
     if (aOrder !== bOrder) return aOrder - bOrder;
+
     return a.id - b.id;
   });
 }
 
 function matchesDex(pokemon, selectedDex) {
   if (selectedDex === "national") return true;
+
   if (selectedDex === "hisui") {
     return pokemon.section === "Hisui" ||
       pokemon.apiName.includes("-hisui");
   }
+
   if (selectedDex === "paldea") {
-    return ["Paldea", "Paldea Expeditions",
+    return [
+      "Paldea",
+      "Paldea Expeditions",
       "Mega Evolution - Lumiose",
-      "Mega Evolution - Hyperspace"].includes(pokemon.section);
+      "Mega Evolution - Hyperspace"
+    ].includes(pokemon.section);
   }
+
   return pokemon.section.toLowerCase() === selectedDex;
 }
 
@@ -393,6 +502,7 @@ function filterPokemon() {
 
   filteredPokemon = sortPokemon(allPokemon.filter(pokemon => {
     const matchesRegion = matchesDex(pokemon, selectedDex);
+
     const matchesSearch =
       pokemon.name.includes(term) ||
       (pokemon.displayName || "").toLowerCase().includes(term) ||
@@ -418,7 +528,9 @@ function createCard(pokemon) {
   image.alt = pokemon.displayName || capitalize(pokemon.name);
   image.loading = "lazy";
   image.src = pokemon.imageUrl || ARTWORK + pokemon.id + ".png";
-  image.onerror = () => { image.alt = "Artwork unavailable"; };
+  image.onerror = () => {
+    image.alt = "Artwork unavailable";
+  };
 
   const name = document.createElement("h3");
   name.className = "pokemon-name";
@@ -444,11 +556,19 @@ function createCard(pokemon) {
   return card;
 }
 
-async function loadPokemonDetails(id, typesElement, descriptionElement, apiName = id) {
+async function loadPokemonDetails(
+  id,
+  typesElement,
+  descriptionElement,
+  apiName = id
+) {
   try {
     const pokemon = await getCached(API + "/pokemon/" + apiName);
     const baseSpeciesId = getId(pokemon.species.url);
-    const species = await getCached(API + "/pokemon-species/" + baseSpeciesId);
+
+    const species = await getCached(
+      API + "/pokemon-species/" + baseSpeciesId
+    );
 
     typesElement.replaceChildren();
 
@@ -476,19 +596,23 @@ async function loadPokemonDetails(id, typesElement, descriptionElement, apiName 
 
 function renderPage() {
   grid.replaceChildren();
-  resultsInfo.textContent = filteredPokemon.length + " Pokémon found.";
+  resultsInfo.textContent =
+    filteredPokemon.length + " Pokémon found.";
 
   if (filteredPokemon.length === 0) {
     const message = document.createElement("p");
     message.className = "message";
-    message.textContent = "No Pokémon found. Try another name or number!";
+    message.textContent =
+      "No Pokémon found. Try another name or number!";
     grid.appendChild(message);
     return;
   }
 
   dexSections.forEach(section => {
     const sectionPokemon = sortPokemon(
-      filteredPokemon.filter(pokemon => pokemon.section === section)
+      filteredPokemon.filter(
+        pokemon => pokemon.section === section
+      )
     );
 
     if (sectionPokemon.length === 0) return;
@@ -515,6 +639,7 @@ async function loadDex() {
     ]);
 
     const speciesNumbers = new Map();
+
     speciesData.results.forEach(species => {
       speciesNumbers.set(species.name, getId(species.url));
     });
@@ -535,6 +660,7 @@ async function loadDex() {
     const alternateForms = pokemonData.results
       .filter(pokemon => {
         const name = pokemon.name;
+
         const isAlternate =
           name.includes("-alola") ||
           name.includes("-galar") ||
@@ -563,34 +689,49 @@ async function loadDex() {
             .join(" "),
           section: section,
           imageUrl: ARTWORK + id + ".png",
-          hideNumber: name.includes("-mega") || name.includes("-primal")
+          hideNumber:
+            name.includes("-mega") || name.includes("-primal")
         };
       })
       .filter(pokemon => pokemon.section !== null);
 
     const expeditionPokemon = allPokemon
-      .filter(pokemon => paldeaExpeditionSpecies.has(pokemon.name))
-      .map(pokemon => ({ ...pokemon, section: "Paldea Expeditions" }));
+      .filter(pokemon =>
+        paldeaExpeditionSpecies.has(pokemon.name)
+      )
+      .map(pokemon => ({
+        ...pokemon,
+        section: "Paldea Expeditions"
+      }));
 
     allPokemon = allPokemon.filter(
       pokemon => !paldeaExpeditionSpecies.has(pokemon.name)
     );
 
-    allPokemon = [...allPokemon, ...alternateForms, ...expeditionPokemon];
+    allPokemon = [
+      ...allPokemon,
+      ...alternateForms,
+      ...expeditionPokemon
+    ];
 
     allPokemon.forEach(pokemon => {
       if (pokemon.section === "Mega Evolution - Kalos") {
-        pokemon.sortOrder = kalosMegas.indexOf(pokemon.apiName) + 1;
+        pokemon.sortOrder =
+          kalosMegas.indexOf(pokemon.apiName) + 1;
       } else if (pokemon.section === "Mega Evolution - Hoenn") {
-        pokemon.sortOrder = hoennMegas.indexOf(pokemon.apiName) + 1;
+        pokemon.sortOrder =
+          hoennMegas.indexOf(pokemon.apiName) + 1;
       } else if (pokemon.section === "Mega Evolution - Lumiose") {
-        pokemon.sortOrder = pokemon.apiName.includes("raichu-mega-x") ? 1 : 2;
+        pokemon.sortOrder =
+          pokemon.apiName.includes("raichu-mega-x") ? 1 : 2;
       }
     });
 
     filterPokemon();
+
   } catch (error) {
     console.error("Pokédex loading error:", error);
+
     resultsInfo.textContent =
       "The Pokédex could not load. Please refresh the page and try again.";
   }
