@@ -404,6 +404,8 @@ function getAlternateSection(name) {
   return null;
 }
 
+/* Use the actual regional Pokédex order for every region,
+   including Galar. */
 function getSectionOrder(pokemon) {
   if (pokemon.sortOrder !== undefined) {
     return pokemon.sortOrder;
