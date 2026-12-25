@@ -167,9 +167,7 @@ footer {
     </select>
   </section>
 
-  <p class="results-info" id="resultsInfo">
-    Loading the Pokédex...
-  </p>
+  <p class="results-info" id="resultsInfo">Loading the Pokédex...</p>
   <section class="dex-grid" id="pokemonGrid"></section>
 </main>
 
@@ -225,47 +223,6 @@ const regionalDexIds = {
   Hisui: 30,
   Paldea: 31
 };
-
-// Alola order follows the Pokémon list on PKMNQuiz.
-const alolaOrder = [
-  "rowlet", "dartrix", "decidueye",
-  "litten", "torracat", "incineroar",
-  "popplio", "brionne", "primarina",
-  "pikipek", "trumbeak", "toucannon",
-  "yungoos", "gumshoos",
-  "rattata", "raticate", "raichu",
-  "grubbin", "charjabug", "vikavolt",
-  "meowth", "persian", "grimer", "muk",
-  "crabrawler", "crabominable",
-  "diglett", "dugtrio",
-  "oricorio", "cutiefly", "ribombee",
-  "rockruff", "lycanroc", "wishiwashi",
-  "mareanie", "toxapex", "mudbray", "mudsdale",
-  "dewpider", "araquanid", "fomantis", "lurantis",
-  "morelull", "shiinotic", "salandit", "salazzle",
-  "marowak", "stufful", "bewear",
-  "bounsweet", "steenee", "tsareena",
-  "comfey", "oranguru", "passimian",
-  "wimpod", "golisopod", "sandygast", "palossand",
-  "pyukumuku", "typenull", "silvally",
-  "zygarde", "minior", "komala", "turtonator",
-  "togedemaru", "mimikyu", "bruxish", "drampa",
-  "dhelmise", "exeggutor",
-  "jangmoo", "hakamoo", "kommoo",
-  "tapu-koko", "tapu-lele", "tapu-bulu", "tapu-fini",
-  "cosmog", "cosmoem", "solgaleo", "lunala",
-  "nihilego", "buzzwole", "pheromosa", "xurkitree",
-  "celesteela", "kartana", "guzzlord", "necrozma",
-  "magearna", "marshadow", "poipole", "naganadel",
-  "stakataka", "blacephalon", "zeraora",
-  "meltan", "melmetal",
-  "sandshrew", "sandslash", "vulpix", "ninetales",
-  "geodude", "graveler", "golem"
-];
-
-const alolaOrderMap = new Map(
-  alolaOrder.map((name, index) => [name, index + 1])
-);
 
 const generationRanges = [
   { min: 1, max: 151, section: "Kanto" },
@@ -389,7 +346,8 @@ async function loadRegionalOrders() {
 function getBaseSpeciesName(name) {
   const markers = [
     "-alola", "-galar", "-hisui", "-paldea",
-    "-gmax", "-mega", "-primal"
+    "-gmax", "-mega", "-primal",
+    "-10", "-50", "-complete"
   ];
 
   for (const marker of markers) {
@@ -430,6 +388,15 @@ function getAlternateSection(name) {
   if (name.includes("-galar")) return "Galar";
   if (name.includes("-paldea")) return "Paldea";
 
+  // Zygarde's forms also appear in the Alola Pokédex.
+  if (
+    name === "zygarde-10" ||
+    name === "zygarde-50" ||
+    name === "zygarde-complete"
+  ) {
+    return "Alola";
+  }
+
   return null;
 }
 
@@ -440,14 +407,6 @@ function getSectionOrder(pokemon) {
 
   const exactName = pokemon.apiName || pokemon.name;
   const baseName = getBaseSpeciesName(exactName);
-
-  // Use the PKMNQuiz order for Alola, including regional forms.
-  if (pokemon.section === "Alola") {
-    if (alolaOrderMap.has(baseName)) {
-      return alolaOrderMap.get(baseName);
-    }
-  }
-
   const order = regionalOrder[pokemon.section];
 
   if (order) {
@@ -586,6 +545,7 @@ async function loadPokemonDetails(
     descriptionElement.textContent = englishEntry
       ? englishEntry.flavor_text.replace(/[\f\n\r]/g, " ")
       : "Discover more about this Pokémon!";
+
   } catch (error) {
     console.error("Pokémon loading error:", error);
     typesElement.textContent = error.message;
@@ -668,7 +628,10 @@ async function loadDex() {
           name.includes("-paldea") ||
           name.includes("-gmax") ||
           name.includes("-mega") ||
-          name.includes("-primal");
+          name.includes("-primal") ||
+          name === "zygarde-10" ||
+          name === "zygarde-50" ||
+          name === "zygarde-complete";
 
         return isAlternate && !name.includes("-alola-cap");
       })
@@ -679,14 +642,24 @@ async function loadDex() {
         const dexNumber = speciesNumbers.get(baseName);
         const section = getAlternateSection(name);
 
+        let displayName = name.split("-")
+          .map(part => capitalize(part))
+          .join(" ");
+
+        if (name === "zygarde-10") {
+          displayName = "Zygarde 10% Forme";
+        } else if (name === "zygarde-50") {
+          displayName = "Zygarde 50% Forme";
+        } else if (name === "zygarde-complete") {
+          displayName = "Zygarde Complete Forme";
+        }
+
         return {
           name: name,
           apiName: name,
           id: id,
           dexNumber: dexNumber || id,
-          displayName: name.split("-")
-            .map(part => capitalize(part))
-            .join(" "),
+          displayName: displayName,
           section: section,
           imageUrl: ARTWORK + id + ".png",
           hideNumber:
@@ -708,6 +681,7 @@ async function loadDex() {
       pokemon => !paldeaExpeditionSpecies.has(pokemon.name)
     );
 
+    // Zygarde forms are shown in Alola as well as the regular Kalos entry.
     allPokemon = [
       ...allPokemon,
       ...alternateForms,
